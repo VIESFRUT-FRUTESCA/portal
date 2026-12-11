@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal Viesfrut · Frutesca</title>
+<meta name="theme-color" content="#064e3b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Viesfrut">
+<style>html,body{margin:0;height:100%;background:#064e3b;color:#fff;font-family:system-ui,sans-serif}#m{height:100%;display:flex;align-items:center;justify-content:center;font-size:15px;opacity:.85}</style>
+</head>
+<body>
+<div id="m">Cargando Portal Viesfrut…</div>
+<script>
+// Portal Viesfrut: la página y las fichas viven en el Apps Script; aquí solo se muestran (sin el aviso de Google).
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwkJLwIVyZ3gQ-33TUdKSnB82mdvTRZ22sm_MRvhI3EbmymfAmSalVpQmaRvMizwMoc/exec';
+  var KEY = 'vf_portal_html';
+  var shown = false;
+  function show(html) { shown = true; document.open(); document.write(html); document.close(); }
+  var cache = null;
+  try { cache = localStorage.getItem(KEY); } catch (e) {}
+  var req = fetch(API + '?api=page&p=portal', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok) throw new Error('portal');
+      try { localStorage.setItem(KEY, d.html); } catch (e) {}
+      if (!shown) show(d.html);
+    })
+    .catch(function () {
+      if (!shown) {
+        if (cache) show(cache);
+        else document.getElementById('m').textContent = 'Sin conexión. Revisa tu internet y vuelve a abrir.';
+      }
+    });
+  // Si ya hay una copia guardada, se muestra al instante; la nueva queda lista para la próxima vez.
+  if (cache) show(cache);
+})();
+</script>
+</body>
+</html>
