@@ -18,7 +18,7 @@
   var API = 'https://script.google.com/macros/s/AKfycbwkJLwIVyZ3gQ-33TUdKSnB82mdvTRZ22sm_MRvhI3EbmymfAmSalVpQmaRvMizwMoc/exec';
   var KEY = 'vf_portal_html';
   var shown = false;
-  function show(html) { shown = true; document.open(); document.write(html); document.close(); }
+  function show(html) { if (shown) return; shown = true; document.open(); document.write(html); document.close(); }
   var cache = null;
   try { cache = localStorage.getItem(KEY); } catch (e) {}
   var req = fetch(API + '?api=page&p=portal', { cache: 'no-store' })
@@ -34,8 +34,12 @@
         else document.getElementById('m').textContent = 'Sin conexión. Revisa tu internet y vuelve a abrir.';
       }
     });
-  // Si ya hay una copia guardada, se muestra al instante; la nueva queda lista para la próxima vez.
-  if (cache) show(cache);
+  // Si ya hay una copia guardada, se muestra apenas termina de cargar esta página; la nueva queda lista para la próxima vez.
+  function showCache() { if (!shown && cache) show(cache); }
+  if (cache) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(showCache, 0); });
+    else setTimeout(showCache, 0);
+  }
 })();
 </script>
 </body>
